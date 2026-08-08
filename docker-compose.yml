@@ -1,0 +1,27 @@
+services:
+  mcp-openalex:
+    image: ${DOCKER_PREFIX:-}${PROJECT_NAME:-mcp-openalex}:${DOCKER_TAG:-latest}
+    build:
+      context: .
+      args:
+        APP_VERSION: ${APP_VERSION:-dev}
+    command: ["serve", "--http", "--port", "8080"]
+    # Do NOT publish 8080 straight to the internet: the server has no auth and
+    # only guards against DNS-rebinding. Front it with a reverse proxy (see
+    # docs/self-host.md). `expose` keeps the port on the compose network only.
+    expose:
+      - "8080"
+    environment:
+      OPENALEX_HOST: "0.0.0.0"
+      OPENALEX_PORT: "8080"
+      OPENALEX_CACHE_DIR: "/var/cache/mcp-openalex"
+      OPENALEX_MAILTO: "${OPENALEX_MAILTO:-}"
+      RUST_LOG: "info"
+      # OPENALEX_API_KEY: provide via a secret, never commit it.
+      # OPENALEX_OTEL_DESTINATION: "http://otel-collector:4317"
+    volumes:
+      - openalex-cache:/var/cache/mcp-openalex
+    restart: unless-stopped
+
+volumes:
+  openalex-cache:

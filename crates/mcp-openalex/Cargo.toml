@@ -1,0 +1,47 @@
+[package]
+name         = "mcp-openalex"
+description  = "mcp-openalex: CLI + MCP server exposing the full OpenAlex API."
+publish      = false   # binary crate; not published to crates.io
+version.workspace      = true
+edition.workspace      = true
+rust-version.workspace = true
+license.workspace      = true
+authors.workspace      = true
+repository.workspace   = true
+
+[[bin]]
+name = "mcp-openalex"
+path = "src/main.rs"
+
+[features]
+default = []
+# Opt-in global allocators (measure p99 before enabling on a shipped binary).
+mimalloc = ["dep:mimalloc"]
+jemalloc = ["dep:tikv-jemallocator"]
+
+[dependencies]
+openalex-core = { path = "../core" }
+tokio      = { workspace = true }
+tokio-util = { workspace = true }
+axum       = { workspace = true }
+clap       = { workspace = true }
+clap-verbosity-flag = { workspace = true }
+anyhow     = { workspace = true }
+tracing    = { workspace = true }
+tracing-subscriber = { workspace = true }
+serde_json = { workspace = true }
+mimalloc          = { version = "0.1", optional = true }
+tikv-jemallocator = { version = "0.7", optional = true }
+
+[dev-dependencies]
+assert_cmd = { workspace = true }
+predicates = { workspace = true }
+wiremock   = { workspace = true }
+tempfile   = { workspace = true }
+tokio      = { workspace = true }
+serde_json = { workspace = true }
+reqwest    = { workspace = true }
+rmcp       = { workspace = true }
+
+[lints]
+workspace = true

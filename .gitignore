@@ -1,10 +1,19 @@
-.venv/
-__pycache__/
-*.pyc
+# Rust build artifacts
+/target/
+**/*.rs.bk
+*.pdb
+
+# Coverage
+*.profraw
+lcov.info
+
+# Environment / secrets
 .env
-dist/
-build/
-*.egg-info/
-.pytest_cache/
-.ruff_cache/
-.mypy_cache/
+*.log
+
+# IDE
+.idea/
+.vscode/
+.DS_Store
+
+# NOTE: Cargo.lock IS committed (reproducible builds for bins and libs).
