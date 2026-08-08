@@ -23,6 +23,19 @@ UNAME_S      := $(shell uname -s)
 # Detect optional tools; degrade gracefully when absent.
 HAS_NEXTEST  := $(shell command -v cargo-nextest >/dev/null 2>&1 && echo yes || echo no)
 HAS_LLVMCOV  := $(shell command -v cargo-llvm-cov >/dev/null 2>&1 && echo yes || echo no)
+# cargo-llvm-cov needs llvm-cov/llvm-profdata. The active rustc sysroot may lack
+# them (e.g. a Homebrew rustc shadowing rustup in PATH). If so, borrow them from
+# the rustup toolchain, which ships llvm-tools-preview.
+LLVM_BIN     := $(shell rustc --print target-libdir 2>/dev/null | sed 's,/lib$$,/bin,')
+HAS_LLVMTOOL := $(shell test -x "$(LLVM_BIN)/llvm-cov" && echo yes || echo no)
+RUSTUP_LLVM  := $(shell rustup which --toolchain "$$(rustup show active-toolchain 2>/dev/null | awk '{print $$1}')" rustc 2>/dev/null | sed 's,/bin/rustc$$,/lib/rustlib/,')
+RUSTUP_LLVMB := $(shell ls -d $(RUSTUP_LLVM)*/bin 2>/dev/null | head -1)
+ifeq ($(HAS_LLVMTOOL),no)
+ifneq ($(RUSTUP_LLVMB),)
+export LLVM_COV      := $(RUSTUP_LLVMB)/llvm-cov
+export LLVM_PROFDATA := $(RUSTUP_LLVMB)/llvm-profdata
+endif
+endif
 HAS_AUDIT    := $(shell command -v cargo-audit >/dev/null 2>&1 && echo yes || echo no)
 HAS_DENY     := $(shell command -v cargo-deny >/dev/null 2>&1 && echo yes || echo no)
 
